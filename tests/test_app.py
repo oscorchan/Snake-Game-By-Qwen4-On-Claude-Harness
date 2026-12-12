@@ -207,6 +207,24 @@ class TestAppState(unittest.TestCase):
         self.app.render()  # JEU réinitialisé
         self.assertEqual(self.app.surface.get_size(), (WINDOW_WIDTH, WINDOW_HEIGHT))
 
+    def test_aide_test_fichier_etat(self):
+        """L'aide d'observation E2E (--state-file) écrit l'état réel en JSON."""
+        import json as _json
+        chemin_etat = os.path.join(self.tmp.name, "etat.json")
+        app = App(score_path=self.score_path, rng_seed=1, state_file=chemin_etat)
+        try:
+            app.ecrire_etat()
+            with open(chemin_etat, encoding="utf-8") as f:
+                etat = _json.load(f)
+            self.assertEqual(etat["screen"], "MENU")
+            self.assertIsNone(etat["head"])
+            self.assertIsNone(etat["score"])
+            # Sans state_file : aucun fichier, aucun effet.
+            app2 = App(score_path=self.score_path)
+            app2.ecrire_etat()  # ne lève pas
+        finally:
+            pygame.quit()
+
     def test_rendu_ecran_victoire_sans_erreur(self):
         demarrer_partie(self.app, "facile")
         jeu = self.app.game

@@ -6,6 +6,8 @@ serpent : la logique avance par pas discrets (`Game.step`) déclenchés
 par un accumulateur temporel ; le rendu interpole entre deux pas.
 """
 
+import json
+import os
 import random
 from enum import Enum
 
@@ -33,7 +35,7 @@ class Screen(Enum):
 
 
 class App:
-    def __init__(self, score_path=None, rng_seed=None):
+    def __init__(self, score_path=None, rng_seed=None, state_file=None):
         # Initialisation ciblée : le jeu est muet (décision validée), on évite
         # ainsi la sonde ALSA bruyante sur les serveurs sans carte sonore.
         pygame.display.init()
@@ -43,6 +45,7 @@ class App:
         self.renderer = Renderer(self.surface)
         self.store = HighScoreStore(score_path if score_path else default_score_path())
         self.rng_seed = rng_seed
+        self.state_file = state_file
         self.clock = pygame.time.Clock()
 
         self.screen = Screen.MENU
@@ -180,6 +183,28 @@ class App:
             return 1.0 if self.game is not None and self.game.state != GameState.PAUSED else 0.0
         return min(1.0, self.accumulator / self.game.tick_interval)
 
+    # ------------------------------------------------- aide de test (observation E2E)
+
+    def ecrire_etat(self):
+        """Écrit l'état courant en JSON dans `state_file` (aide d'observation
+        pour les tests de bout en bout ; lecture seule, ne modifie jamais le jeu)."""
+        if not self.state_file:
+            return
+        etat = {
+            "screen": self.screen.name,
+            "game_state": self.game.state.name if self.game else None,
+            "score": self.game.score if self.game else None,
+            "head": list(self.game.snake[0]) if self.game else None,
+            "length": len(self.game.snake) if self.game else None,
+            "speed": self.game.speed if self.game else None,
+            "difficulty": self.game.difficulty if self.game else None,
+            "time": round(self.time, 3),
+        }
+        tmp = self.state_file + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(etat, f)
+        os.replace(tmp, self.state_file)
+
     # ----------------------------------------------------------------- rendu
 
     def render(self):
@@ -222,4 +247,5 @@ class App:
                 break
             self.update(min(dt, 0.1))  # borne : évite les sauts après suspension
             self.render()
+            self.ecrire_etat()  # aide d'observation E2E (sans effet si non configuré)
         pygame.quit()
