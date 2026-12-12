@@ -38,10 +38,14 @@ class HighScoreStore:
         return self._best
 
     def submit(self, score):
-        """Enregistre un score de partie ; retourne le meilleur (jamais décroissant)."""
+        """Enregistre un score de partie ; retourne le meilleur (jamais décroissant).
+
+        Le fichier est toujours réécrit (même sans record) : la sauvegarde
+        existe alors dès la première partie, y compris avec un score nul.
+        """
         if isinstance(score, int) and not isinstance(score, bool) and score > self._best:
             self._best = score
-            self._save()
+        self._save()
         return self._best
 
     def _save(self):

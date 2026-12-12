@@ -22,7 +22,9 @@ import pygame
 from snake import controls
 from snake.logic import Direction, Game, GameState
 
-pygame.init()
+# Initialisation ciblée (jeu muet) : évite la sonde ALSA bruyante.
+pygame.display.init()
+pygame.font.init()
 
 
 class TestMappingTouches(unittest.TestCase):
@@ -78,6 +80,13 @@ class TestMappingTouches(unittest.TestCase):
 
 
 class TestPipelineEvenements(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # (Ré)initialisation : le tearDown d'autres fichiers de tests peut
+        # avoir appelé pygame.quit() entre-temps.
+        pygame.display.init()
+        pygame.font.init()
+
     def setUp(self):
         self.game = Game("facile", rng=random.Random(1))
 

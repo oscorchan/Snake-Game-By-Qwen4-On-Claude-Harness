@@ -32,8 +32,8 @@
 | E1 | Squelette : venv, requirements, .gitignore, README minimal, docs | fait (pushé) | `2a8896fe72dc43a152f7820faaf200b9deafbebe` |
 | E2 | Logique pure + tests unittest (TDD rouge→vert) | fait (pushé) | `6cb68e55aa9f044c780bf19b762f3b8bbf9ead03` |
 | E3 | Persistance meilleur score + tests (TDD) | fait (pushé) | `17cec0faac2d653fe3af60b0b3ad9edbfdf43990` |
-| E4 | Contrôles clavier + tests intégration sans affichage (TDD) | fait, push en cours | SHA consigné à l'étape suivante (convention) |
-| E5 | Rendu + application (écrans complets) + tests graphiques Xvfb | à venir | — |
+| E4 | Contrôles clavier + tests intégration sans affichage (TDD) | fait (pushé) | `5efe8daf17ce7a26029c412e3bce47d0accbf902` |
+| E5 | Rendu + application (écrans complets) + tests graphiques Xvfb | fait, push en cours | SHA consigné à l'étape suivante (convention) |
 | E6 | Parcours de bout en bout A–H (xdotool/scrot) | à venir | — |
 | E7 | Perf, revue finale, README + identité benchmark | à venir | — |
 
@@ -74,11 +74,41 @@
 - Couverture : WASD exact, flèches exactes, équivalence des deux systèmes, constantes pygame re-vérifiées en runtime (119/97/115/100 et 1073741903–1073741906), pipeline d'événements réel (`event.post` → `handle_event` → `Game`), demi-tour refusé via touches, pause Échap/P, recommencer R, quitter Q, événements non clavier ignorés.
 - Note : Context7 (MCP) n'a pas pu être chargé dans cette session (ToolSearch : « No matching deferred tools found ») → comportement pygame vérifié **empiriquement** à l'exécution, pas via la doc externe.
 
+### E5 — Rendu Pygame + application + tests graphiques Xvfb (réalisée)
+
+Fichiers : `snake/render.py`, `snake/app.py`, `main.py`, `tests/test_app.py` ;
+modification `snake/storage.py` (`submit` persiste toujours — behavior piloté par
+`test_defaite_par_le_mur_transition_et_best_score`) ; `tests/test_controls.py`
+(réinit `setUpClass` car le `tearDown` d'autres tests appelle `pygame.quit()`).
+
+- Tests intégration sans affichage (driver dummy) : `Ran 75 tests in 0.077s`, `OK`, exit=0
+  → `evidence/test-logs/e5_unit_tests.log` (sortie propre, zéro bruit ALSA après
+  initialisation ciblée `display`+`font`).
+- Session de rendu sur Xvfb `:99` (vrai affichage X11) : 8 captures
+  `evidence/screenshots/e5_0{1..8}_*.png`, session exit=0.
+- Contrôle visuel **programmatique** (la vision n'est PAS disponible sur ce
+  serveur d'après la reprise de mission — captures non examinées visuellement) :
+  20/20 vérifications couleurs/géométrie/luminosité OK, exit=0
+  → `evidence/test-logs/e5_visual_checks.log`.
+- Capture « partie après plusieurs nourritures » : à produire en E6 (Parcours B,
+  ≥10 nourritures réellement jouées) — la capture E5 montre ~2 déplacements.
+
+Bogues détectés et corrigés en E5 :
+1. `handle_event` retournait True sur « Quitter » du menu (contrat violé) →
+   `_activate` retourne maintenant un booléen.
+2. Tests d'app : défaite jamais atteinte à cause du plafond `MAX_STEPS_PER_FRAME=4`
+   (conception correcte) → helper `aller_a_la_defaite` enchaînant plusieurs `update`.
+3. Session de rendu : la sélection de menu persiste sur « Règles » après Échap →
+   le script remontait sur « Jouer » (comportement UX acceptable, conservé).
+4. Capture défaite teinte par le flash rouge → l'estompage du flash (0,5 s) est laissé avant la capture.
+
 ## Difficultés rencontrées
 
 - Plugin MCP `github` en échec de connexion (« Authorization header is badly formatted ») → gestion Git via CLI `git` (suffisant).
 - Hook « Fact-Forcing Gate » (PreToolUse) : bloque la première commande Bash et chaque création de fichier tant que les faits ne sont pas présentés → fonctionnel, contournement légitime par présentation des faits.
 - Identité git absente (local et global) → identité **locale au dépôt** fixée (`Claude Code <noreply@anthropic.com>`), configuration globale non touchée.
+- Reprise de mission (interruption technique du serveur) : la **vision n'est plus disponible** — le routeur remplace chaque image par « [image retirée] ». Les captures restent enregistrées comme preuves mais **n'ont pas été examinées visuellement** ; le contrôle de l'aspect est fait programmatiquement (couleurs/positions/luminosité par le code). `node v20.20.2` désormais installé ; aucun hook en échec observé depuis (le Fact-Forcing Gate PreToolUse fonctionne).
+- Context7 (MCP) impossible à charger dans cette session → documentation pygame vérifiée empiriquement à l'exécution.
 
 ## Journal des outils
 
@@ -92,4 +122,4 @@
 
 ## Prochaine action
 
-E4 commité et poussé (SHA à consigner ici) → démarrer E5 : rendu Pygame (glissement interpolé, écrans menu/règles/difficulté/pause/défaite/victoire) et application, puis tests graphiques sur Xvfb :99.
+E5 commité et poussé (SHA à consigner ici) → démarrer E6 : parcours de bout en bout A–H sur Xvfb `:99` avec `xdotool` (vraies touches injectées dans la fenêtre) et `scrot` (captures), journal brut des codes de sortie.
