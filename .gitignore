@@ -1,0 +1,14 @@
+# Environnement virtuel Python
+.venv/
+
+# Caches Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Fichier de sauvegarde du meilleur score (données personnelles)
+best_score.json
+
+# System
+.DS_Store
