@@ -30,8 +30,8 @@
 | Étape | Description | Statut | SHA commit |
 |---|---|---|---|
 | E1 | Squelette : venv, requirements, .gitignore, README minimal, docs | fait (pushé) | `2a8896fe72dc43a152f7820faaf200b9deafbebe` |
-| E2 | Logique pure + tests unittest (TDD rouge→vert) | fait, push en cours | SHA consigné à l'étape suivante (convention) |
-| E3 | Persistance meilleur score + tests | à venir | — |
+| E2 | Logique pure + tests unittest (TDD rouge→vert) | fait (pushé) | `6cb68e55aa9f044c780bf19b762f3b8bbf9ead03` |
+| E3 | Persistance meilleur score + tests (TDD) | fait, push en cours | SHA consigné à l'étape suivante (convention) |
 | E4 | Contrôles clavier + tests intégration sans affichage | à venir | — |
 | E5 | Rendu + application (écrans complets) + tests graphiques Xvfb | à venir | — |
 | E6 | Parcours de bout en bout A–H (xdotool/scrot) | à venir | — |
@@ -57,6 +57,14 @@
   2. `test_nourriture_jamais_sur_obstacle` : la fixture forçait la nourriture sur une case d'obstacle ; test réécrit pour vérifier `_spawn_food` directement.
 - **VERT final** : `Ran 33 tests in 0.013s`, `OK`, exit=0. Sortie brute : `evidence/test-logs/e2_unit_tests.log`.
 
+### E3 — Persistance du meilleur score (réalisée, TDD)
+
+- Commande : `.venv/bin/python -m unittest tests.test_storage -v` puis suite complète `.venv/bin/python -m unittest discover -s tests -v`.
+- **ROUGE** : `ModuleNotFoundError: No module named 'snake.storage'`, `FAILED (errors=1)`, exit=1.
+- **VERT** : `Ran 11 tests in 0.015s`, `OK`, exit=0.
+- **Suite complète** : `Ran 44 tests in 0.024s`, `OK`, exit=0. Sortie brute : `evidence/test-logs/e3_unit_tests.log`.
+- Refactor : coquille de docstring corrigée (mélange FR/EN), suite relancée au vert.
+
 ## Difficultés rencontrées
 
 - Plugin MCP `github` en échec de connexion (« Authorization header is badly formatted ») → gestion Git via CLI `git` (suffisant).
@@ -75,4 +83,4 @@
 
 ## Prochaine action
 
-E2 commité et poussé (SHA à consigner ici) → démarrer E3 : persistance du meilleur score (`snake/storage.py`) en TDD.
+E3 commité et poussé (SHA à consigner ici) → démarrer E4 : contrôles clavier (WASD + flèches) et tests d'intégration sans affichage.
