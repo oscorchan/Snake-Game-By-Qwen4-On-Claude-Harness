@@ -219,6 +219,23 @@ class TestAppState(unittest.TestCase):
             self.assertEqual(etat["screen"], "MENU")
             self.assertIsNone(etat["head"])
             self.assertIsNone(etat["score"])
+            # Champs d'observation utilisés par le driver E2E.
+            self.assertEqual(etat["menu_index"], 0)
+            self.assertEqual(etat["difficulty_index"], 0)
+            self.assertEqual(etat["best_score"], 0)  # fichier de score temporaire absent
+            app.handle_event(keydown(pygame.K_RETURN))  # → DIFFICULTE
+            app.handle_event(keydown(pygame.K_RETURN))  # Facile → JEU
+            app.ecrire_etat()
+            with open(chemin_etat, encoding="utf-8") as f:
+                etat = _json.load(f)
+            self.assertEqual(etat["screen"], "JEU")
+            self.assertEqual(etat["difficulty"], "facile")
+            self.assertEqual(etat["head"], [10, 10])
+            self.assertEqual(etat["length"], 3)
+            self.assertEqual(etat["speed"], 5.0)
+            self.assertIsNotNone(etat["food"])
+            self.assertEqual(len(etat["snake"]), 3)
+            self.assertNotIn(tuple(etat["food"]), [(10, 10), (9, 10), (8, 10)])
             # Sans state_file : aucun fichier, aucun effet.
             app2 = App(score_path=self.score_path)
             app2.ecrire_etat()  # ne lève pas

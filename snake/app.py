@@ -199,6 +199,11 @@ class App:
             "speed": self.game.speed if self.game else None,
             "difficulty": self.game.difficulty if self.game else None,
             "time": round(self.time, 3),
+            "menu_index": self.menu_index,
+            "difficulty_index": self.difficulty_index,
+            "best_score": self.store.best_score,
+            "food": list(self.game.food) if self.game and self.game.food else None,
+            "snake": [list(c) for c in self.game.snake] if self.game else None,
         }
         tmp = self.state_file + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
