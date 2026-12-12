@@ -31,8 +31,8 @@
 |---|---|---|---|
 | E1 | Squelette : venv, requirements, .gitignore, README minimal, docs | fait (pushé) | `2a8896fe72dc43a152f7820faaf200b9deafbebe` |
 | E2 | Logique pure + tests unittest (TDD rouge→vert) | fait (pushé) | `6cb68e55aa9f044c780bf19b762f3b8bbf9ead03` |
-| E3 | Persistance meilleur score + tests (TDD) | fait, push en cours | SHA consigné à l'étape suivante (convention) |
-| E4 | Contrôles clavier + tests intégration sans affichage | à venir | — |
+| E3 | Persistance meilleur score + tests (TDD) | fait (pushé) | `17cec0faac2d653fe3af60b0b3ad9edbfdf43990` |
+| E4 | Contrôles clavier + tests intégration sans affichage (TDD) | fait, push en cours | SHA consigné à l'étape suivante (convention) |
 | E5 | Rendu + application (écrans complets) + tests graphiques Xvfb | à venir | — |
 | E6 | Parcours de bout en bout A–H (xdotool/scrot) | à venir | — |
 | E7 | Perf, revue finale, README + identité benchmark | à venir | — |
@@ -65,6 +65,15 @@
 - **Suite complète** : `Ran 44 tests in 0.024s`, `OK`, exit=0. Sortie brute : `evidence/test-logs/e3_unit_tests.log`.
 - Refactor : coquille de docstring corrigée (mélange FR/EN), suite relancée au vert.
 
+### E4 — Commandes clavier, intégration sans affichage (réalisée, TDD)
+
+- Commande : `.venv/bin/python -m unittest tests.test_controls -v` puis suite complète.
+- **ROUGE** : `ImportError: cannot import name 'controls' from 'snake'`, `FAILED (errors=1)`, exit=1.
+- **VERT** : `Ran 14 tests in 0.001s`, `OK`, exit=0.
+- **Suite complète** : `Ran 58 tests in 0.027s`, `OK`, exit=0. Sortie brute : `evidence/test-logs/e4_unit_tests.log`.
+- Couverture : WASD exact, flèches exactes, équivalence des deux systèmes, constantes pygame re-vérifiées en runtime (119/97/115/100 et 1073741903–1073741906), pipeline d'événements réel (`event.post` → `handle_event` → `Game`), demi-tour refusé via touches, pause Échap/P, recommencer R, quitter Q, événements non clavier ignorés.
+- Note : Context7 (MCP) n'a pas pu être chargé dans cette session (ToolSearch : « No matching deferred tools found ») → comportement pygame vérifié **empiriquement** à l'exécution, pas via la doc externe.
+
 ## Difficultés rencontrées
 
 - Plugin MCP `github` en échec de connexion (« Authorization header is badly formatted ») → gestion Git via CLI `git` (suffisant).
@@ -83,4 +92,4 @@
 
 ## Prochaine action
 
-E3 commité et poussé (SHA à consigner ici) → démarrer E4 : contrôles clavier (WASD + flèches) et tests d'intégration sans affichage.
+E4 commité et poussé (SHA à consigner ici) → démarrer E5 : rendu Pygame (glissement interpolé, écrans menu/règles/difficulté/pause/défaite/victoire) et application, puis tests graphiques sur Xvfb :99.
