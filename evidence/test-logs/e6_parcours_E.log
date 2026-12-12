@@ -1,0 +1,12 @@
+=== PARCOURS E — Persistance du meilleur score ===
+meilleur score avant session : 8 (/root/.config/snake-qwen4/best_score.json)
+[OK] E_session1_demarree: partie Facile démarrée (score par défaut)
+  → score 1 (record 1/3, vitesse 5.0)
+  → score 2 (record 2/3, vitesse 5.0)
+  → score 3 (record 3/3, vitesse 5.0)
+capture: evidence/screenshots/e6_E_defaite_score.png
+[OK] E_session1_terminée: score joué=3, processus quitté code=0
+[OK] E_fichier_meilleur_score: fichier : meilleur=8 (avant=8, joué=3)
+capture: evidence/screenshots/e6_E_menu_meilleur_conserve.png
+[OK] E_meilleur_conserve_au_redemarrage: après relance : best_score=8 (fichier : 8)
+[OK] E_score_inferieur_ignores: score 0 joué → fichier inchangé (8 == 8)

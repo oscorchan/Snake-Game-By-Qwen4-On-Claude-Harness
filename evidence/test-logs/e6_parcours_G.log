@@ -1,0 +1,4 @@
+=== PARCOURS G — Fermeture ===
+[OK] G_quitter_menu: Q depuis le menu → code=0, erreurs=[]
+[OK] G_quitter_partie: Q pendant la partie → code=0, erreurs=[]
+[OK] G_fenetre_detruite: windowkill pendant la partie → processus terminé, code=1, erreurs=[] (simulation XKillClient, sans WM)

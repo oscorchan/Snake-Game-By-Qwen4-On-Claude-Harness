@@ -1,0 +1,23 @@
+=== PARCOURS B — Partie réelle (≥10 nourritures) ===
+[OK] B_partie_demarree: partie Facile démarrée
+  → score 1 (record 1/10, vitesse 5.0)
+  → score 2 (record 2/10, vitesse 5.0)
+  → score 3 (record 3/10, vitesse 5.0)
+  → partie terminée (score 3, record 3/10)
+  → score 1 (record 3/10, vitesse 5.0)
+  → score 2 (record 3/10, vitesse 5.0)
+  → score 3 (record 3/10, vitesse 5.0)
+  → score 4 (record 4/10, vitesse 5.0)
+  → score 5 (record 5/10, vitesse 5.5)
+  → score 6 (record 6/10, vitesse 5.5)
+  → score 7 (record 7/10, vitesse 5.5)
+  → score 8 (record 8/10, vitesse 5.5)
+  → score 9 (record 9/10, vitesse 5.5)
+  → score 10 (record 10/10, vitesse 6.0)
+capture: evidence/screenshots/e6_B_partie_10_nourritures.png
+[OK] B_dix_nourritures: 10 nourritures mangées dans une même partie réelle (1 mort(s) en cours de route)
+[OK] B_score: score=10
+[OK] B_agrandissement: longueur=13 = 3 + score 10
+[OK] B_vitesse_augmentee: vitesse=6.0 (paliers tous les 5 mangées : 6.0 attendue)
+
+5/5 vérifications OK

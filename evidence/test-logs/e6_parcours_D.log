@@ -1,0 +1,8 @@
+=== PARCOURS D — Défaite ===
+[OK] D_partie_demarree: partie Facile démarrée
+capture: evidence/screenshots/e6_D_defaite.png
+[OK] D_defaite_reelle: collision mur → écran DEFAITE, score final=0
+capture: evidence/screenshots/e6_D_reset.png
+[OK] D_reinitialisation_complet: après R : {'screen': 'JEU', 'head': [11, 10], 'score': 0, 'length': 3, 'speed': 5.0, 'game_state': 'PLAYING'}
+
+3/3 vérifications OK

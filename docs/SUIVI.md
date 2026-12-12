@@ -33,8 +33,9 @@
 | E2 | Logique pure + tests unittest (TDD rouge→vert) | fait (pushé) | `6cb68e55aa9f044c780bf19b762f3b8bbf9ead03` |
 | E3 | Persistance meilleur score + tests (TDD) | fait (pushé) | `17cec0faac2d653fe3af60b0b3ad9edbfdf43990` |
 | E4 | Contrôles clavier + tests intégration sans affichage (TDD) | fait (pushé) | `5efe8daf17ce7a26029c412e3bce47d0accbf902` |
-| E5 | Rendu + application (écrans complets) + tests graphiques Xvfb | fait, push en cours | SHA consigné à l'étape suivante (convention) |
-| E6 | Parcours de bout en bout A–H (xdotool/scrot) | à venir | — |
+| E5 | Rendu + application (écrans complets) + tests graphiques Xvfb | fait (pushé) | `a087c7bfc55fddbbeafa8012996f1dd72fd65442` |
+| E5-bis | Aide de test `--state-file` (observation JSON, TDD) | fait (pushé) | `60b1274987bae80f8221da0e16d41d931dd2fba7` |
+| E6 | Parcours de bout en bout A–H (xdotool/scrot) | fait, push en cours | SHA consigné à l'étape suivante (convention) |
 | E7 | Perf, revue finale, README + identité benchmark | à venir | — |
 
 ## Journal des tests
@@ -102,6 +103,33 @@ Bogues détectés et corrigés en E5 :
    le script remontait sur « Jouer » (comportement UX acceptable, conservé).
 4. Capture défaite teinte par le flash rouge → l'estompage du flash (0,5 s) est laissé avant la capture.
 
+### E6 — Parcours de bout en bout A–H (réalisés, Xvfb :99 + xdotool + scrot)
+
+Méthode : **vraie application** (`main.py` lancée en sous-processus), **vraies
+touches** injectées via `xdotool key` après `windowfocus --sync`, observation par
+le fichier d'état JSON (`--state-file`, lecture seule) + captures `scrot` +
+analyses de pixels. Journaux bruts : `evidence/test-logs/e6_parcours_{A..H}.log`
+(codes de sortie consignés dans chaque journal).
+
+| Parcours | Résultat | Exit | Vérifications |
+|---|---|---|---|
+| A — Première utilisation | OK | 0 | 5/5 : menu, règles (S+Entrée), difficulté, partie démarrée (tête/score/longueur/vitesse/niveau/nourriture), quitter par Q (code 0, sans erreur) |
+| B — Partie réelle | OK | 0 | 5/5 : **10 nourritures mangées dans une même partie réelle** (conduite en boucle fermée), score=10, longueur=13=3+10, vitesse 5.0→5.5→6.0 (paliers observés en jeu) |
+| C — Commandes QWERTY | OK | 0 | 12/12 : W/A/S/D et les 4 flèches testées individuellement (déplacements exacts), équivalence des deux systèmes, demi-tour interdit (A en direction droite ignoré), pause (tête figée 1,2 s), reprise ; plein écran non retenu (décision) |
+| D — Défaite | OK | 0 | 3/3 : collision mur réelle → écran DEFAITE, score final, R → réinitialisation complète (longueur 3, score 0, vitesse 5.0, tête y=10) |
+| E — Persistance | OK | 0 | 4/4 : score 3 joué réellement → fichier `~/.config/snake-qwen4/best_score.json` ; meilleur=8 conservé (3<8, non écrasé) ; relance → best_score=8 affiché/chargé ; score 0 joué → fichier inchangé |
+| F — Difficultés | OK | 0 | 3/3 : facile 5.0 c/s + 0 obstacle, moyen 8.0 + 0 obstacle, difficile 12.0 + **24 cases d'obstacles** (comptage de pixels gris) |
+| G — Fermeture | OK | 0 | 3/3 : Q depuis le menu (code 0), Q pendant une partie (code 0), destruction de fenêtre pendant une partie (`xdotool windowkill` = XKillClient, sans WM) → processus terminé **code 1**, aucune erreur Traceback ; limite : sans gestionnaire de fenêtres, la fermeture « bouton » réelle n'est pas simulable |
+| H — Victoire | OK | 0 | 2/2 : **scénario d'intégration à état préparé (signalé comme tel)** — boucle réelle, screen=VICTOIRE, length=400 (grille remplie), R → JEU réinitialisé. Une partie complète réellement jouée jusqu'aux 400 cases n'est PAS faite en E2E (limite déclarée) ; détection couverte par les tests unitaires/intégration |
+
+Premières passes honnêtement échouées puis corrigées (journaux conservés) :
+- B (1ʳᵉ passe) : 8/10 nourritures, 3 morts — conduite améliorée (comptage par
+  score, queue franchissable, flood-fill de secours) → 10/10 à la 2ᵉ passe.
+- F (1ʳᵉ passe) : obstacles non comptés — à 12 c/s la partie mourait avant la
+  capture (overlay de défaite) → capture immédiate après démarrage → 24/24.
+- A (1ʳᵉ passes, driver pixel-only) : rafales de touches perdues par SDL →
+  cadence entre touches + navigation par le fichier d'état.
+
 ## Difficultés rencontrées
 
 - Plugin MCP `github` en échec de connexion (« Authorization header is badly formatted ») → gestion Git via CLI `git` (suffisant).
@@ -119,7 +147,13 @@ Bogues détectés et corrigés en E5 :
 | Bash (python/venv/pip) | environnement + pygame 2.6.1 | installé dans .venv |
 | Bash + Xvfb/scrot/xdotool | vérification capacité graphique réelle | rendu 960×720 OK sur :99 |
 | Write | fichiers de documentation | README.md, requirements.txt, .gitignore, docs/ |
+| xdotool (E6) | injection de réelles touches X11 dans la fenêtre du jeu | 8 parcours joués, ~200 commandes |
+| scrot (E5/E6) | captures d'écran de l'application réelle | 23 captures dans evidence/screenshots/ |
+| --state-file (E5-bis) | observation JSON de l'état du jeu (aide de test TDD) | navigation E2E déterministe |
 
 ## Prochaine action
 
-E5 commité et poussé (SHA à consigner ici) → démarrer E6 : parcours de bout en bout A–H sur Xvfb `:99` avec `xdotool` (vraies touches injectées dans la fenêtre) et `scrot` (captures), journal brut des codes de sortie.
+E6 commité et poussé (SHA à consigner ici) → démarrer E7 : mesure de performances
+réelles (FPS, CPU, mémoire), revue de code par sous-agent indépendant, relecture
+complète, README final avec section « Identité du benchmark », vérification depuis
+une copie propre du dépôt, dernier commit/push et vérification SHA local/distant.

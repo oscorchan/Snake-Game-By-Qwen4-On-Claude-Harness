@@ -1,0 +1,12 @@
+=== PARCOURS A — Première utilisation ===
+capture: evidence/screenshots/e6_A1_menu.png
+[OK] A_lancement_menu: état initial : MENU
+capture: evidence/screenshots/e6_A2_regles.png
+[OK] A_ecran_regles: règles atteintes via S+Entrée (état JSON)
+capture: evidence/screenshots/e6_A3_difficulte.png
+[OK] A_ecran_difficulte: sélection de difficulté atteinte (état JSON)
+capture: evidence/screenshots/e6_A4_debut_partie.png
+[OK] A_partie_demarree: départ : tête=[11, 10], score=0, longueur=3, vitesse=5.0, niveau=facile, nour=[10, 16]
+[OK] A_quitter_propre: quitté par Q, code=0, erreurs=[]
+
+5/5 vérifications OK

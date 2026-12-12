@@ -1,0 +1,17 @@
+=== PARCOURS C — Commandes QWERTY ===
+[OK] C_partie_demarree: partie Facile démarrée
+[OK] C_touche_w: w → déplacement attendu (0, -1), observé (0, -1)
+[OK] C_touche_a: a → déplacement attendu (-1, 0), observé (-1, 0)
+[OK] C_touche_s: s → déplacement attendu (0, 1), observé (0, 1)
+[OK] C_touche_d: d → déplacement attendu (1, 0), observé (1, 0)
+[OK] C_touche_Up: Up → déplacement attendu (0, -1), observé (0, -1)
+[OK] C_touche_Left: Left → déplacement attendu (-1, 0), observé (-1, 0)
+[OK] C_touche_Down: Down → déplacement attendu (0, 1), observé (0, 1)
+[OK] C_touche_Right: Right → déplacement attendu (1, 0), observé (1, 0)
+[OK] C_demi_tour_interdit: après A (direction droite) : tête [13, 10] → [14, 10], continue à droite (pas de demi-tour)
+capture: evidence/screenshots/e6_C_pause.png
+[OK] C_pause_serpent_immobile: pause : tête figée en [11, 10] pendant 1,2 s
+[OK] C_reprise: reprise : état PLAYING, tête [11, 10] → [12, 10]
+[INFO] C_plein_ecran : non retenu par décision (fenêtre fixe ~960×720).
+
+12/12 vérifications OK

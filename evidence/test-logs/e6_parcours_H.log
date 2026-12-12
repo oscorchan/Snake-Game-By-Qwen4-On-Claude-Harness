@@ -1,0 +1,8 @@
+=== PARCOURS H — Victoire ===
+Scénario d'INTÉGRATION à état initial préparé (signalé comme tel) :
+une partie complète réellement jouée jusqu'aux 400 cases n'est pas
+réalisée en E2E (limite déclarée) ; la détection de victoire est
+vérifiée par les tests unitaires/intégration (76) et ce parcours.
+capture: evidence/screenshots/e6_H_victoire.png
+[OK] H_victoire_detectee: état : screen=VICTOIRE, length=400 (400 = grille remplie)
+[OK] H_restart_apres_victoire: après R : {'screen': 'JEU', 'head': [14, 10], 'score': 0, 'length': 3}
