@@ -1,0 +1,1 @@
+"""Paquet du jeu Snake — logique pure, rendu Pygame et application."""

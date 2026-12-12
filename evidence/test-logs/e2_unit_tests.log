@@ -1,0 +1,38 @@
+test_case_de_la_queue_vacante_autorisee (test_logic.TestCollisions.test_case_de_la_queue_vacante_autorisee) ... ok
+test_collision_corps_du_serpent (test_logic.TestCollisions.test_collision_corps_du_serpent) ... ok
+test_collision_mur_droit (test_logic.TestCollisions.test_collision_mur_droit) ... ok
+test_collision_mur_haut (test_logic.TestCollisions.test_collision_mur_haut) ... ok
+test_steps_ignores_apres_game_over (test_logic.TestCollisions.test_steps_ignores_apres_game_over) ... ok
+test_changements_rapides_de_direction (test_logic.TestDemiTourEtFileDirection.test_changements_rapides_de_direction) ... ok
+test_file_saturee_refusée (test_logic.TestDemiTourEtFileDirection.test_file_saturee_refusée) ... ok
+test_interdiction_demi_tour (test_logic.TestDemiTourEtFileDirection.test_interdiction_demi_tour) ... ok
+test_interdiction_demi_tour_apres_rotation (test_logic.TestDemiTourEtFileDirection.test_interdiction_demi_tour_apres_rotation) ... ok
+test_deplacement_bas (test_logic.TestDeplacements.test_deplacement_bas) ... ok
+test_deplacement_droite (test_logic.TestDeplacements.test_deplacement_droite) ... ok
+test_deplacement_gauche_impossible_depart_droite (test_logic.TestDeplacements.test_deplacement_gauche_impossible_depart_droite) ... ok
+test_deplacement_haut (test_logic.TestDeplacements.test_deplacement_haut) ... ok
+test_etat_initial_partie (test_logic.TestInitialisation.test_etat_initial_partie) ... ok
+test_nourriture_initiale_sur_case_libre (test_logic.TestInitialisation.test_nourriture_initiale_sur_case_libre) ... ok
+test_vitesse_initiale_selon_difficulte (test_logic.TestInitialisation.test_vitesse_initiale_selon_difficulte) ... ok
+test_agrandissement_en_mangeant (test_logic.TestNourriture.test_agrandissement_en_mangeant) ... ok
+test_nourritureDeterminisme_meme_graine (test_logic.TestNourriture.test_nourritureDeterminisme_meme_graine) ... ok
+test_nourriture_toujours_sur_case_libre (test_logic.TestNourriture.test_nourriture_toujours_sur_case_libre) ... ok
+test_score_calcul (test_logic.TestNourriture.test_score_calcul) ... ok
+test_collision_obstacle (test_logic.TestObstacles.test_collision_obstacle) ... ok
+test_nourriture_jamais_sur_obstacle (test_logic.TestObstacles.test_nourriture_jamais_sur_obstacle) ... ok
+test_obstacles_symetriques_et_dans_la_grille (test_logic.TestObstacles.test_obstacles_symetriques_et_dans_la_grille) ... ok
+test_obstacles_uniquement_en_difficile (test_logic.TestObstacles.test_obstacles_uniquement_en_difficile) ... ok
+test_pause_et_reprise (test_logic.TestPause.test_pause_et_reprise) ... ok
+test_pause_ignored_apres_game_over (test_logic.TestPause.test_pause_ignored_apres_game_over) ... ok
+test_difficulte_invalide_refusee (test_logic.TestReinitialisation.test_difficulte_invalide_refusee) ... ok
+test_reset_complet (test_logic.TestReinitialisation.test_reset_complet) ... ok
+test_victoire_grille_remplie (test_logic.TestVictoire.test_victoire_grille_remplie) ... ok
+test_aucun_palier_avant_5_mangees (test_logic.TestVitesse.test_aucun_palier_avant_5_mangees) ... ok
+test_intervalle_temps_inverse_de_vitesse (test_logic.TestVitesse.test_intervalle_temps_inverse_de_vitesse) ... ok
+test_palier_toutes_les_5_mangees (test_logic.TestVitesse.test_palier_toutes_les_5_mangees) ... ok
+test_plafond_vitesse (test_logic.TestVitesse.test_plafond_vitesse) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.013s
+
+OK

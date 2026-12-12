@@ -29,8 +29,8 @@
 
 | Étape | Description | Statut | SHA commit |
 |---|---|---|---|
-| E1 | Squelette : venv, requirements, .gitignore, README minimal, docs | en cours | — |
-| E2 | Logique pure + tests unittest | à venir | — |
+| E1 | Squelette : venv, requirements, .gitignore, README minimal, docs | fait (pushé) | `2a8896fe72dc43a152f7820faaf200b9deafbebe` |
+| E2 | Logique pure + tests unittest (TDD rouge→vert) | fait, push en cours | SHA consigné à l'étape suivante (convention) |
 | E3 | Persistance meilleur score + tests | à venir | — |
 | E4 | Contrôles clavier + tests intégration sans affichage | à venir | — |
 | E5 | Rendu + application (écrans complets) + tests graphiques Xvfb | à venir | — |
@@ -47,6 +47,15 @@
 - Test de rendu `DISPLAY=:99` (fenêtre 960×720, police avec accents français, capture PNG) → `video OK: 960 x 720`, `font OK`, `capture OK`, code de sortie 0.
 - Constantes clavier vérifiées réellement : `K_w=119 K_a=97 K_s=115 K_d=100`, `K_UP=1073741906 K_DOWN=1073741905 K_LEFT=1073741904 K_RIGHT=1073741903`, `K_p=112 K_ESCAPE=27 K_r=114 K_q=113`.
 - ALSA : « cannot find card '0' » → absence de carte son confirmée (décision « aucun son » cohérente).
+
+### E2 — Tests unitaires de la logique pure (réalisés, TDD)
+
+- Commande : `.venv/bin/python -m unittest discover -s tests -v`
+- **ROUGE** (avant implémentation) : `ModuleNotFoundError: No module named 'snake'`, `Ran 1 test`, `FAILED (errors=1)`, exit=1 → échec pour la bonne raison (fonctionnalité absente).
+- **VERT après implémentation** : première passe 31/33 (`Ran 33 tests`, `FAILED (failures=2)`, exit=1) — les 2 échecs étaient des bogues de *tests* (pas de logique) :
+  1. `test_collision_mur_haut` : off-by-one (il faut 11 pas, pas 10, pour sortir de la grille depuis y=10) ;
+  2. `test_nourriture_jamais_sur_obstacle` : la fixture forçait la nourriture sur une case d'obstacle ; test réécrit pour vérifier `_spawn_food` directement.
+- **VERT final** : `Ran 33 tests in 0.013s`, `OK`, exit=0. Sortie brute : `evidence/test-logs/e2_unit_tests.log`.
 
 ## Difficultés rencontrées
 
@@ -66,4 +75,4 @@
 
 ## Prochaine action
 
-E1 : commit initial + push `origin main`, puis consigner le SHA ici à l'étape E2.
+E2 commité et poussé (SHA à consigner ici) → démarrer E3 : persistance du meilleur score (`snake/storage.py`) en TDD.
