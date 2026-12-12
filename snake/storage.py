@@ -22,8 +22,8 @@ class HighScoreStore:
         try:
             with open(self.path, encoding="utf-8") as fichier:
                 donnees = json.load(fichier)
-        except (OSError, ValueError):
-            # Fichier absent, illisible ou JSON invalide : meilleur score 0.
+        except (OSError, ValueError, RecursionError):
+            # Fichier absent, illisible, JSON invalide ou trop profond : 0.
             return 0
         if not isinstance(donnees, dict):
             return 0
@@ -49,11 +49,19 @@ class HighScoreStore:
         return self._best
 
     def _save(self):
-        parent = os.path.dirname(self.path)
-        if parent:
-            os.makedirs(parent, exist_ok=True)
-        with open(self.path, "w", encoding="utf-8") as fichier:
-            json.dump({BEST_SCORE_KEY: self._best}, fichier)
+        # Écriture atomique (tmp + replace) et non bloquante : un disque en
+        # lecture seule ou un chemin invalide ne doit jamais faire planter
+        # le jeu — le meilleur score reste alors en mémoire.
+        try:
+            parent = os.path.dirname(self.path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fichier:
+                json.dump({BEST_SCORE_KEY: self._best}, fichier)
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
 
 
 def default_score_path():

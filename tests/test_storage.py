@@ -73,6 +73,21 @@ class TestHighScoreStore(unittest.TestCase):
         self.assertTrue(os.path.isfile(imbrique))
         self.assertEqual(HighScoreStore(imbrique).best_score, 6)
 
+    def test_echec_d_ecriture_sans_lever(self):
+        # Revue E7 : chemin non inscriptible (un dossier) — submit ne doit
+        # jamais faire planter le jeu ; le meilleur reste en mémoire.
+        dossier = os.path.join(self.tmp.name, "cible")
+        os.makedirs(dossier)
+        store = HighScoreStore(dossier)
+        self.assertEqual(store.submit(3), 3)
+        self.assertEqual(store.best_score, 3)
+
+    def test_json_profond_retourne_zero(self):
+        # Revue E7 : JSON récursivement profond → RecursionError toléré.
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write("[" * 5000 + "]" * 5000)
+        self.assertEqual(HighScoreStore(self.path).best_score, 0)
+
     def test_format_du_fichier(self):
         HighScoreStore(self.path).submit(8)
         with open(self.path, encoding="utf-8") as f:

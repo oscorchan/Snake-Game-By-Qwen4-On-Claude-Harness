@@ -242,10 +242,13 @@ class Renderer:
         self._text("CHOISISSEZ LA DIFFICULTÉ", self.font_title, COLORS["snake_head"], (cx, 90))
         self._text(f"Meilleur score : {best}", self.font_small, COLORS["accent"], (cx, 140))
 
+        # Descriptions construites depuis la configuration (pas de doublon
+        # codé en dur — revue E7).
         descriptions = {
-            "facile": "5 cases/s — sans obstacle",
-            "moyen": "8 cases/s — sans obstacle",
-            "difficile": "12 cases/s — avec obstacles",
+            nom: f"{DIFFICULTIES[nom]['start_speed']:g} cases/s — "
+                 + ("avec obstacles" if DIFFICULTIES[nom]["obstacles"]
+                    else "sans obstacle")
+            for nom in DIFFICULTY_ORDER
         }
         base_y = 280
         for i, nom in enumerate(DIFFICULTY_ORDER):
@@ -278,7 +281,7 @@ class Renderer:
                        COLORS["text"], (cx, 320))
         else:
             self._text("DÉFAITE", self.font_huge, COLORS["danger"], (cx, 250))
-            self._text("Le serpent a percuté un obstacle ou sa propre queue…",
+            self._text("Le serpent a percuté un mur, un obstacle ou sa propre queue…",
                        self.font, COLORS["text"], (cx, 320))
         self._text(f"Score : {score}", self.font_big, COLORS["text"], (cx, 390))
         if best > 0 and score >= best:

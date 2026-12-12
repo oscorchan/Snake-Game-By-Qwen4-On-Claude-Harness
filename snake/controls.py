@@ -64,7 +64,8 @@ def handle_event(event, game):
         game.toggle_pause()
         return "pause"
     if action == "restart":
-        game.reset()
+        # La réinitialisation est pilotée par l'application (App._restart) :
+        # la faire ici consommerait deux fois le générateur aléatoire.
         return "restart"
     if action == "quit":
         return "quit"

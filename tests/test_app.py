@@ -281,5 +281,87 @@ def demarrer_partie(app, difficulte):
     assert app.screen is Screen.JEU
 
 
+def manger_n_fois(app, n):
+    """Fixture : mange n nourritures en les plaçant devant la tête."""
+    for _ in range(n):
+        tete = app.game.snake[0]
+        d = app.game.direction
+        app.game.food = (tete[0] + d.dx, tete[1] + d.dy)
+        app.update(0.25)
+
+
+class TestRevueFinale(unittest.TestCase):
+    """Correctifs issus de la revue de code indépendante (E7, mission §13)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.score_path = os.path.join(self.tmp.name, "best_score.json")
+        self.app = App(score_path=self.score_path, rng_seed=42)
+
+    def tearDown(self):
+        pygame.quit()
+        self.tmp.cleanup()
+
+    def test_quitter_enregistre_le_meilleur_score(self):
+        demarrer_partie(self.app, "facile")
+        manger_n_fois(self.app, 2)
+        self.assertFalse(self.app.handle_event(keydown(pygame.K_q)))
+        with open(self.score_path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"best_score": 2})
+
+    def test_reprendre_enregistre_le_meilleur_score(self):
+        demarrer_partie(self.app, "facile")
+        manger_n_fois(self.app, 2)
+        self.assertTrue(self.app.handle_event(keydown(pygame.K_r)))
+        with open(self.score_path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"best_score": 2})
+        self.assertEqual(self.app.game.score, 0)  # partie réinitialisée
+
+    def test_fermeture_fenetre_enregistre_le_meilleur_score(self):
+        demarrer_partie(self.app, "facile")
+        manger_n_fois(self.app, 3)
+        self.assertFalse(self.app.handle_event(pygame.event.Event(pygame.QUIT)))
+        with open(self.score_path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"best_score": 3})
+
+    def test_alpha_fige_en_pause(self):
+        demarrer_partie(self.app, "facile")
+        self.app.update(0.1)  # mi-chemin d'un pas (intervalle 0,2 s)
+        alpha_avant = self.app.alpha
+        self.assertAlmostEqual(alpha_avant, 0.5, places=2)
+        self.app.handle_event(keydown(pygame.K_ESCAPE))  # pause
+        self.assertAlmostEqual(self.app.alpha, alpha_avant, places=2)
+        tete_pause = self.app.game.snake[0]
+        self.app.update(0.3)  # rien n'avance en pause
+        self.assertAlmostEqual(self.app.alpha, alpha_avant, places=2)
+        self.assertEqual(self.app.game.snake[0], tete_pause)
+
+    def test_egalite_au_record_pas_de_nouveau_record(self):
+        with open(self.score_path, "w", encoding="utf-8") as f:
+            json.dump({"best_score": 5}, f)
+        app = App(score_path=self.score_path, rng_seed=7)
+        try:
+            demarrer_partie(app, "facile")
+            manger_n_fois(app, 5)      # score 5, tête en (15,10)
+            aller_a_la_defaite(app)    # mur : score final 5, égalité
+            self.assertEqual(app.game.score, 5)
+            self.assertFalse(app.nouveau_record)
+        finally:
+            pygame.quit()
+
+    def test_record_superieur_est_nouveau_record(self):
+        with open(self.score_path, "w", encoding="utf-8") as f:
+            json.dump({"best_score": 5}, f)
+        app = App(score_path=self.score_path, rng_seed=7)
+        try:
+            demarrer_partie(app, "facile")
+            manger_n_fois(app, 6)      # score 6 > record 5
+            aller_a_la_defaite(app)
+            self.assertEqual(app.game.score, 6)
+            self.assertTrue(app.nouveau_record)
+        finally:
+            pygame.quit()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -103,6 +103,14 @@ class TestDemiTourEtFileDirection(unittest.TestCase):
         # File pleine (2) : la suivante est refusée.
         self.assertFalse(game.queue_direction(Direction.DOWN))
 
+    def test_direction_identique_refusee_sans_occuper_la_file(self):
+        # Revue E7 : une direction identique à la référence est refusée et
+        # n'occupe pas un emplacement — un virage ultérieur reste possible.
+        game = Game("facile", rng=random.Random(1))
+        self.assertTrue(game.queue_direction(Direction.UP))
+        self.assertFalse(game.queue_direction(Direction.UP))
+        self.assertTrue(game.queue_direction(Direction.LEFT))
+
 
 class TestNourriture(unittest.TestCase):
     def test_nourriture_toujours_sur_case_libre(self):

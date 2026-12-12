@@ -109,7 +109,8 @@ class Game:
         if len(self._queue) >= 2:
             return False
         reference = self._queue[-1] if self._queue else self.direction
-        if direction is reference.opposite:
+        if direction is reference or direction is reference.opposite:
+            # Identique (inutile, n'occupe pas la file) ou demi-tour : refusé.
             return False
         self._queue.append(direction)
         return True

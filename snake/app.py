@@ -58,6 +58,7 @@ class App:
         self.prev_snake = []       # positions précédentes (interpolation)
         self.effects = []          # effets « pop » de mangée
         self.flash = 0.0           # flash rouge de défaite (secondes restantes)
+        self.nouveau_record = False  # vrai si le dernier score bat l'ancien record
 
     # ------------------------------------------------------------- démarrage
 
@@ -69,6 +70,13 @@ class App:
         self.effects = []
         self.flash = 0.0
         self.screen = Screen.JEU
+
+    def _soumettre_score_en_cours(self):
+        """Enregistre le score avant de quitter ou de recommencer (revue E7) :
+        la fermeture ou le redémarrage en cours de partie ne perd pas le
+        meilleur score."""
+        if self.game is not None:
+            self.store.submit(self.game.score)
 
     def _restart(self):
         self.game.reset()
@@ -83,6 +91,7 @@ class App:
     def handle_event(self, event):
         """Traite un événement pygame. Retourne False pour quitter l'application."""
         if event.type == pygame.QUIT:
+            self._soumettre_score_en_cours()
             return False
 
         if event.type != pygame.KEYDOWN:
@@ -92,8 +101,10 @@ class App:
         if self.screen in (Screen.JEU, Screen.DEFAITE, Screen.VICTOIRE) and self.game:
             action = handle_control_event(event, self.game)
             if action == "quit":
+                self._soumettre_score_en_cours()
                 return False
             if action == "restart":
+                self._soumettre_score_en_cours()
                 self._restart()
             return True
 
@@ -145,7 +156,8 @@ class App:
         if self.screen != Screen.JEU or self.game is None:
             return
         if self.game.state == GameState.PAUSED:
-            self.accumulator = 0.0
+            # L'accumulateur est conservé : à la reprise, le glissement reprend
+            # exactement où il s'était arrêté (revue E7).
             return
 
         score_avant = self.game.score
@@ -164,13 +176,16 @@ class App:
                                      "age": 0.0, "duration": 0.35})
                 score_avant = self.game.score
 
-        if self.game.state == GameState.GAME_OVER:
-            self.screen = Screen.DEFAITE
-            self.flash = 0.5
+        if self.game.state in (GameState.GAME_OVER, GameState.VICTORY):
+            self.screen = (Screen.DEFAITE if self.game.state == GameState.GAME_OVER
+                           else Screen.VICTOIRE)
+            if self.game.state == GameState.GAME_OVER:
+                self.flash = 0.5
+            meilleur_avant = self.store.best_score
             self.store.submit(self.game.score)
-        elif self.game.state == GameState.VICTORY:
-            self.screen = Screen.VICTOIRE
-            self.store.submit(self.game.score)
+            # « Nouveau record » uniquement si le score BAT l'ancien record
+            # (l'égalité n'est pas un record — revue E7).
+            self.nouveau_record = self.game.score > meilleur_avant
 
     def _age_effect(self, effect, dt):
         effect["age"] += dt
@@ -178,9 +193,17 @@ class App:
 
     @property
     def alpha(self):
-        """Ratio d'interpolation [0, 1] entre le pas précédent et le suivant."""
-        if self.game is None or self.game.state != GameState.PLAYING:
-            return 1.0 if self.game is not None and self.game.state != GameState.PAUSED else 0.0
+        """Ratio d'interpolation [0, 1] entre le pas précédent et le suivant.
+
+        En pause, l'alpha est FIGÉ sur sa dernière valeur (revue E7) : le
+        serpent ne « recule » pas visuellement d'une case à la mise en pause.
+        """
+        if self.game is None:
+            return 0.0
+        if self.game.state == GameState.PAUSED:
+            return min(1.0, self.accumulator / self.game.tick_interval)
+        if self.game.state != GameState.PLAYING:
+            return 1.0
         return min(1.0, self.accumulator / self.game.tick_interval)
 
     # ------------------------------------------------- aide de test (observation E2E)
@@ -199,6 +222,7 @@ class App:
             "speed": self.game.speed if self.game else None,
             "difficulty": self.game.difficulty if self.game else None,
             "time": round(self.time, 3),
+            "record": self.nouveau_record,
             "menu_index": self.menu_index,
             "difficulty_index": self.difficulty_index,
             "best_score": self.store.best_score,
@@ -242,15 +266,17 @@ class App:
 
     def run(self):
         self.running = True
-        while self.running:
-            dt = self.clock.tick(FPS) / 1000.0
-            for event in pygame.event.get():
-                if not self.handle_event(event):
-                    self.running = False
+        try:
+            while self.running:
+                dt = self.clock.tick(FPS) / 1000.0
+                for event in pygame.event.get():
+                    if not self.handle_event(event):
+                        self.running = False
+                        break
+                if not self.running:
                     break
-            if not self.running:
-                break
-            self.update(min(dt, 0.1))  # borne : évite les sauts après suspension
-            self.render()
-            self.ecrire_etat()  # aide d'observation E2E (sans effet si non configuré)
-        pygame.quit()
+                self.update(min(dt, 0.1))  # borne : évite les sauts après suspension
+                self.render()
+                self.ecrire_etat()  # aide d'observation E2E (sans effet si non configuré)
+        finally:
+            pygame.quit()  # toujours appelé, même en cas d'erreur (revue E7)

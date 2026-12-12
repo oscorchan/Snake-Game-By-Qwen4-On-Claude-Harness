@@ -144,15 +144,15 @@ class TestPipelineEvenements(unittest.TestCase):
         self.assertNotEqual(self.game.snake, avant)
 
     def test_recommencer_via_r(self):
-        # Manger une nourriture puis recommencer : état entièrement réinitialisé.
+        # Revue E7 : controls ne réinitialise plus la partie lui-même (cela
+        # consommait deux fois le RNG) — il retourne l'action « restart » ;
+        # l'application pilote la réinitialisation (test_app).
         head = self.game.snake[0]
         self.game.food = (head[0] + 1, head[1])
         self.game.step()
         self.assertEqual(self.game.score, 1)
         self.assertEqual(self._envoyer(pygame.K_r), "restart")
-        self.assertEqual(self.game.score, 0)
-        self.assertEqual(self.game.snake, [(10, 10), (9, 10), (8, 10)])
-        self.assertIs(self.game.direction, Direction.RIGHT)
+        self.assertEqual(self.game.score, 1)  # pas de reset à ce niveau
 
     def test_q_declenche_l_action_quit(self):
         self.assertEqual(self._envoyer(pygame.K_q), "quit")
