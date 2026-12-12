@@ -150,10 +150,47 @@ Premières passes honnêtement échouées puis corrigées (journaux conservés) 
 | xdotool (E6) | injection de réelles touches X11 dans la fenêtre du jeu | 8 parcours joués, ~200 commandes |
 | scrot (E5/E6) | captures d'écran de l'application réelle | 23 captures dans evidence/screenshots/ |
 | --state-file (E5-bis) | observation JSON de l'état du jeu (aide de test TDD) | navigation E2E déterministe |
+| Sous-agent `code-reviewer` (E7) | revue de code indépendante en lecture seule | 8 constats ; importants/mineurs corrigés par TDD (94f5a29) |
+| Agent (performance, E7) | mesure FPS/CPU/RSS réels sur Xvfb | 62,2–62,3 i/s, ~145 Mo (e7_perf.log) |
+
+## E7 — Finition (2026-12-12)
+
+- **Mesure de performances réelles** (application réelle rendue sous Xvfb,
+  comptage d'images par phase, CPU/RSS via /proc) : 62,2 i/s (menu), 62,3 i/s
+  (partie réelle), 62,2 i/s (écran de défaite) ; CPU 93–111 % d'un cœur ;
+  RSS ≈ 145 Mo. Sortie brute : `evidence/test-logs/e7_perf.log`.
+- **Revue de code par sous-agent indépendant** (`code-reviewer`, lecture seule,
+  HEAD e12ebd8) : 3 constats importants, 3 mineurs, nits. Corrigés par TDD
+  (9 tests en rouge vérifié d'abord, puis vert) : meilleur score soumis avant
+  Q/R/fermeture de fenêtre ; alpha figé en pause (plus de « recul » visuel) ;
+  erreurs d'écriture non bloquantes (OSError capturé, écriture atomique,
+  RecursionError toléré) + `try/finally` dans `run()` ; « Nouveau record »
+  strict (égalité non — `nouveau_record` exposé dans `--state-file`) ; texte
+  de défaite mentionnant le mur ; R ne réinitialise plus deux fois la partie
+  (RNG consommé 2×, `--seed` non reproductible) ; direction identique refusée
+  sans occuper la file ; descriptions de difficulté construites depuis
+  `DIFFICULTIES` ; commit 94f5a29 — suite 85/85 OK
+  (`evidence/test-logs/e7_review_fixes.log`). Non retenus et documentés :
+  retour menu depuis une partie (mission : recommencer/quitter suffit) ;
+  micro-optimisation dx/dy (négligeable sur grille 20×20).
+- **SHAs consignés** : E5 rendu `a087c7b` ; aide d'état `60b1274` ; E6
+  `ae0525dd711f82ba7071d108354048ac69f5e1b1` ; champs d'état étendus
+  `e12ebd814aed0ce9d7ba89235a1dc64ed28e87d6` ; correctifs revue `94f5a29`.
+- **README final** rédigé : installation, lancement, tests, commandes QWERTY,
+  règles/difficultés, architecture, performances mesurées, limites connues,
+  section « Identité du benchmark » avec prompt intégral dans `<details>`
+  (+ `docs/PROMPT.md`), modèle et harnais — informations vérifiées uniquement,
+  « non vérifié » sinon, aucun secret.
+- **Vérification copie propre du dépôt** : clone depuis `origin` au SHA
+  94f5a29, venv neuve, `pip install -r requirements.txt`, 85 tests OK,
+  lancement réel sous Xvfb avec `--state-file` (état MENU, meilleur score 8
+  rechargé depuis l'installation réelle), arrêt propre. Sortie brute :
+  `evidence/test-logs/e7_copie_propre.log`.
+- **Hygiène git vérifiée** : `.venv/` ignoré, aucun fichier ignoré suivi par
+  git, aucun secret dans le dépôt, fichiers de score hors suivi.
+- **Suite complète ré-exécutée sur la version finale** : 85/85 OK exit 0
+  (`evidence/test-logs/e7_suite_finale.log`).
 
 ## Prochaine action
 
-E6 commité et poussé (SHA à consigner ici) → démarrer E7 : mesure de performances
-réelles (FPS, CPU, mémoire), revue de code par sous-agent indépendant, relecture
-complète, README final avec section « Identité du benchmark », vérification depuis
-une copie propre du dépôt, dernier commit/push et vérification SHA local/distant.
+Mission terminée : rapport final (26 points) remis dans la session.

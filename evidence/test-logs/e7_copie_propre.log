@@ -1,0 +1,19 @@
+=== Vérification copie propre du dépôt — 2026-12-12T16:12:50Z ===
+--- clone depuis origin ---
+Cloning into '/tmp/claude-0/-root-test-Snake-Game-By-Qwen4-On-Claude-Harness/44efdcef-9cbf-4734-8d0e-98e4c6c6d39e/scratchpad/clean-copy'...
+clone_exit=0
+94f5a29 E7 — Correctifs de la revue de code indépendante (TDD)
+--- venv + installation ---
+Successfully installed pygame-2.6.1
+install_exit=0
+--- suite de tests complète ---
+OK
+pygame 2.6.1 (SDL 2.28.4, Python 3.12.3)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+tests_exit=0
+--- lancement réel sous Xvfb :99 avec --state-file ---
+{"screen": "MENU", "game_state": null, "score": null, "head": null, "length": null, "speed": null, "difficulty": null, "time": 2.874, "record": false, "menu_index": 0, "difficulty_index": 0, "best_score": 8, "food": null, "snake": null}
+pygame 2.6.1 (SDL 2.28.4, Python 3.12.3)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+processus arrêté proprement
+=== fin ===
